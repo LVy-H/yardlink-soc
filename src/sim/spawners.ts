@@ -141,6 +141,7 @@ export function maybeSpawnIncident(world: WorldState, rng: () => number, dtSec: 
     vehicleId: vehicle.id,
     message: template.message,
     status: 'open' as const,
+    createdAt: world.simTimeSec,
   }
 
   return {

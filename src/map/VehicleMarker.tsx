@@ -19,6 +19,7 @@ export interface VehicleMarkerProps {
   containerPaint?: string
   containerSize?: 20 | 40
   selected?: boolean
+  hasOpenIncident?: boolean
   onClick?: () => void
 }
 
@@ -27,12 +28,13 @@ export function VehicleMarker({
   containerPaint,
   containerSize,
   selected,
+  hasOpenIncident,
   onClick,
 }: VehicleMarkerProps) {
   return (
     <button
       type="button"
-      className="vehicle-marker"
+      className={`vehicle-marker${hasOpenIncident ? ' vehicle-marker--alert' : ''}`}
       aria-label={`Select ${vehicle.callsign}`}
       onClick={(e) => {
         e.stopPropagation()

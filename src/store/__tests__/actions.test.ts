@@ -37,4 +37,12 @@ describe('sim store actions', () => {
     expect(held.speedKph).toBe(0)
     expect(held.routeCoords).toBeUndefined()
   })
+
+  it('resolveIncident marks resolved', () => {
+    useSimStore.getState().reset(99)
+    const id = useSimStore.getState().debugAddIncident({ type: 'obstacle', severity: 'medium' })
+    useSimStore.getState().ackIncident(id)
+    useSimStore.getState().resolveIncident(id, 'clear_path')
+    expect(useSimStore.getState().world.incidents.find((i) => i.id === id)!.status).toBe('resolved')
+  })
 })

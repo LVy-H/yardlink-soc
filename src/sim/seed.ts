@@ -138,6 +138,19 @@ export function createWorld(seed = 42): WorldState {
     vehicles.push(v)
   }
 
+  for (const placement of [
+    { state: 'stacked' as const, paintIdx: 1 },
+    { state: 'at_quay' as const, paintIdx: 2 },
+    { state: 'at_gate' as const, paintIdx: 3 },
+  ]) {
+    containers.push({
+      id: makeContainerId(rng),
+      isoSize: rng() < 0.7 ? 20 : 40,
+      paint: CONTAINER_PAINTS[placement.paintIdx],
+      state: placement.state,
+    })
+  }
+
   const pendingContainerId = makeContainerId(rng)
   containers.push({
     id: pendingContainerId,
@@ -168,6 +181,7 @@ export function createWorld(seed = 42): WorldState {
       vehicleId: vehicles[2].id,
       message: 'Drive unit fault detected',
       status: 'open' as const,
+      createdAt: simTimeSec,
     },
   ]
 

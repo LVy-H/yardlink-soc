@@ -95,6 +95,23 @@
     "showing": "{{count}} active missions",
     "cancelledSection": "Cancelled"
   },
+  "incidents": {
+    "showing": "{{count}} active incidents",
+    "empty": "No open incidents.",
+    "ack": "Acknowledge",
+    "resolve": "Resolve",
+    "resolveAction": "Resolution action",
+    "resolvedSection": "Recently resolved",
+    "actions": {
+      "clear_path": "Clear path",
+      "reset_gps": "Reset GPS",
+      "reset_link": "Reset link",
+      "send_to_charge": "Send to charge",
+      "recalibrate": "Recalibrate sensor",
+      "reassign_mission": "Reassign mission",
+      "emergency_clear": "Clear emergency stop"
+    }
+  },
   "status": {
     "available": "Available",
     "running": "Running",

@@ -1,4 +1,36 @@
-import type { Container, Mission, MissionStatus, VehicleStatus, WorldState } from './types'
+import type { Container, Incident, Mission, MissionStatus, VehicleStatus, WorldState } from './types'
+
+const SEVERITY_RANK: Record<Incident['severity'], number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+}
+
+function incidentAge(incident: Incident): number {
+  if (incident.createdAt != null) return incident.createdAt
+  const match = /^incident-(\d+)$/.exec(incident.id)
+  return match ? Number(match[1]) : 0
+}
+
+/** Active incidents sorted by severity (highest first), then oldest first. */
+export function sortedActiveIncidents(incidents: Incident[]): Incident[] {
+  return incidents
+    .filter((i) => i.status !== 'resolved')
+    .sort((a, b) => {
+      const sev = SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]
+      if (sev !== 0) return sev
+      return incidentAge(a) - incidentAge(b)
+    })
+}
+
+export function vehicleIdsWithOpenIncidents(incidents: Incident[]): Set<string> {
+  const ids = new Set<string>()
+  for (const inc of incidents) {
+    if (inc.status !== 'resolved' && inc.vehicleId) ids.add(inc.vehicleId)
+  }
+  return ids
+}
 
 export type MissionPipelineStage = 'pending' | 'loading' | 'in_transit' | 'delivered'
 

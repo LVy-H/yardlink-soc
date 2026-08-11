@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { WorldState } from '../domain/types'
+import type { Incident, IncidentType, WorldState } from '../domain/types'
 import { tick } from '../sim/engine'
 import {
   ackIncident,
@@ -32,6 +32,12 @@ interface SimStore {
   cancelMission: (missionId: string) => void
   ackIncident: (incidentId: string) => void
   resolveIncident: (incidentId: string, resolutionAction?: string) => void
+  debugAddIncident: (input: {
+    type: IncidentType
+    severity: Incident['severity']
+    vehicleId?: string
+    message?: string
+  }) => string
   holdVehicle: (vehicleId: string) => void
   releaseVehicle: (vehicleId: string) => void
   recallToCharge: (vehicleId: string) => void
@@ -64,8 +70,41 @@ export const useSimStore = create<SimStore>((set, get) => ({
 
   ackIncident: (incidentId) => set({ world: ackIncident(get().world, incidentId) }),
 
-  resolveIncident: (incidentId, resolutionAction) =>
-    set({ world: resolveIncident(get().world, incidentId, resolutionAction) }),
+  resolveIncident: (incidentId, resolutionAction) => {
+    const world = get().world
+    const incident = world.incidents.find((i) => i.id === incidentId)
+    let next = resolveIncident(world, incidentId, resolutionAction)
+    if (
+      incident?.type === 'low_battery' &&
+      incident.vehicleId &&
+      resolutionAction === 'send_to_charge'
+    ) {
+      next = recallToCharge(next, incident.vehicleId)
+    }
+    set({ world: next })
+  },
+
+  debugAddIncident: (input) => {
+    const world = get().world
+    const id = `incident-${world.nextIncidentSeq}`
+    const incident: Incident = {
+      id,
+      type: input.type,
+      severity: input.severity,
+      vehicleId: input.vehicleId ?? world.vehicles.find((v) => v.status === 'running')?.id,
+      message: input.message ?? `Debug ${input.type}`,
+      status: 'open',
+      createdAt: world.simTimeSec,
+    }
+    set({
+      world: {
+        ...world,
+        incidents: [...world.incidents, incident],
+        nextIncidentSeq: world.nextIncidentSeq + 1,
+      },
+    })
+    return id
+  },
 
   holdVehicle: (vehicleId) => set({ world: holdVehicle(get().world, vehicleId) }),
 

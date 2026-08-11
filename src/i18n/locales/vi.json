@@ -95,6 +95,23 @@
     "showing": "{{count}} nhiệm vụ đang hoạt động",
     "cancelledSection": "Đã hủy"
   },
+  "incidents": {
+    "showing": "{{count}} sự cố đang hoạt động",
+    "empty": "Không có sự cố đang mở.",
+    "ack": "Xác nhận",
+    "resolve": "Giải quyết",
+    "resolveAction": "Hành động giải quyết",
+    "resolvedSection": "Đã giải quyết gần đây",
+    "actions": {
+      "clear_path": "Dọn đường",
+      "reset_gps": "Đặt lại GPS",
+      "reset_link": "Đặt lại kết nối",
+      "send_to_charge": "Gửi về sạc",
+      "recalibrate": "Hiệu chuẩn cảm biến",
+      "reassign_mission": "Phân công lại nhiệm vụ",
+      "emergency_clear": "Xóa dừng khẩn cấp"
+    }
+  },
   "status": {
     "available": "Sẵn sàng",
     "running": "Đang chạy",

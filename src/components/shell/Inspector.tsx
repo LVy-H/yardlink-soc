@@ -147,6 +147,25 @@ function MissionPanel({ mission }: { mission: Mission }) {
 
 function IncidentPanel({ incident }: { incident: Incident }) {
   const { t } = useTranslation()
+  const ackIncident = useSimStore((s) => s.ackIncident)
+  const resolveIncident = useSimStore((s) => s.resolveIncident)
+  const vehicles = useSimStore((s) => s.world.vehicles)
+
+  const vehicle = incident.vehicleId
+    ? vehicles.find((v) => v.id === incident.vehicleId)
+    : undefined
+  const canAck = incident.status === 'open'
+  const canResolve = incident.status !== 'resolved'
+  const resolveAction =
+    incident.type === 'low_battery'
+      ? 'send_to_charge'
+      : incident.type === 'obstacle'
+        ? 'clear_path'
+        : incident.type === 'link_lost'
+          ? 'reset_link'
+          : incident.type === 'gps_lost'
+            ? 'reset_gps'
+            : 'recalibrate'
 
   return (
     <div className="soc-inspector__panel">
@@ -166,11 +185,39 @@ function IncidentPanel({ incident }: { incident: Incident }) {
           <dt>{t('inspector.status')}</dt>
           <dd>{t(`incidentStatus.${incident.status}`)}</dd>
         </div>
+        {vehicle && (
+          <div>
+            <dt>{t('inspector.vehicle')}</dt>
+            <dd>{vehicle.callsign}</dd>
+          </div>
+        )}
         <div className="soc-inspector__detail--wide">
           <dt>{t('inspector.message')}</dt>
           <dd>{incident.message}</dd>
         </div>
       </dl>
+      {(canAck || canResolve) && (
+        <div className="soc-inspector__actions">
+          {canAck && (
+            <button
+              type="button"
+              className="soc-inspector__action"
+              onClick={() => ackIncident(incident.id)}
+            >
+              {t('incidents.ack')}
+            </button>
+          )}
+          {canResolve && (
+            <button
+              type="button"
+              className="soc-inspector__action"
+              onClick={() => resolveIncident(incident.id, resolveAction)}
+            >
+              {t('incidents.resolve')}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

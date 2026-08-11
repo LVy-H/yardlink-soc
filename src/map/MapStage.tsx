@@ -1,9 +1,10 @@
 import type { Map as MaplibreMap } from 'maplibre-gl'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { Container, Vehicle, WorldState } from '../domain/types'
+import { vehicleIdsWithOpenIncidents } from '../domain/selectors'
 import { pathCoordinates, shortestPath } from '../sim/pathing'
 import { useSimStore } from '../store/simStore'
 import { useUiStore, type SelectedEntity } from '../store/uiStore'
@@ -52,6 +53,7 @@ function syncVehicleMarkers(
   vehicles: Vehicle[],
   containers: Container[],
   selectedVehicleId: string | undefined,
+  alertVehicleIds: Set<string>,
   registry: Map<string, MarkerEntry>,
 ) {
   const alive = new Set<string>()
@@ -80,6 +82,7 @@ function syncVehicleMarkers(
         containerPaint={container?.paint}
         containerSize={container?.isoSize}
         selected={vehicle.id === selectedVehicleId}
+        hasOpenIncident={alertVehicleIds.has(vehicle.id)}
         onClick={() => useUiStore.getState().selectEntity({ type: 'vehicle', id: vehicle.id })}
       />,
     )
@@ -103,7 +106,9 @@ export function MapStage() {
 
   const vehicles = useSimStore((s) => s.world.vehicles)
   const containers = useSimStore((s) => s.world.containers)
+  const incidents = useSimStore((s) => s.world.incidents)
   const selection = useUiStore((s) => s.selection)
+  const alertVehicleIds = useMemo(() => vehicleIdsWithOpenIncidents(incidents), [incidents])
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -129,6 +134,7 @@ export function MapStage() {
         world.vehicles,
         world.containers,
         sel?.type === 'vehicle' ? sel.id : undefined,
+        vehicleIdsWithOpenIncidents(world.incidents),
         markersRef.current,
       )
       updateRouteLayer(map, resolveRouteCoords(world, sel))
@@ -156,9 +162,10 @@ export function MapStage() {
       vehicles,
       containers,
       selection?.type === 'vehicle' ? selection.id : undefined,
+      alertVehicleIds,
       markersRef.current,
     )
-  }, [vehicles, containers, selection, mapReady])
+  }, [vehicles, containers, selection, mapReady, alertVehicleIds])
 
   useEffect(() => {
     const map = mapRef.current

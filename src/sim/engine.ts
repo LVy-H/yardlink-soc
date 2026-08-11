@@ -90,6 +90,7 @@ function spawnLowBatteryIncident(world: WorldState, vehicle: Vehicle): WorldStat
         vehicleId: vehicle.id,
         message: `${vehicle.callsign} battery below ${LOW_BATTERY_THRESHOLD}%`,
         status: 'open',
+        createdAt: world.simTimeSec,
       },
     ],
     nextIncidentSeq: world.nextIncidentSeq + 1,

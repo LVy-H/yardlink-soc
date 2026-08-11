@@ -104,6 +104,8 @@ export interface Incident {
   message: string
   status: 'open' | 'acknowledged' | 'resolved'
   resolutionAction?: string
+  /** Sim seconds when the incident was raised */
+  createdAt?: number
 }
 
 export interface YardGraph {
