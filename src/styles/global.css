@@ -24,6 +24,66 @@ button {
   cursor: pointer;
 }
 
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.map-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.app-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  pointer-events: none;
+  max-width: 20rem;
+}
+
+.app-overlay > * {
+  pointer-events: auto;
+}
+
+.vehicle-marker-host {
+  cursor: pointer;
+}
+
+.vehicle-marker {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.vehicle-marker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fleet-count,
+.selection-hint,
+.view-hint {
+  margin: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
 .app {
   display: flex;
   flex-direction: column;
