@@ -63,7 +63,7 @@ function VehiclePanel({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <div>
           <dt>{t('inspector.speed')}</dt>
-          <dd>{vehicle.speedKph.toFixed(1)} km/h</dd>
+          <dd>{t('units.speedKph', { value: vehicle.speedKph.toFixed(1) })}</dd>
         </div>
         {vehicle.missionId && (
           <div>
@@ -294,5 +294,11 @@ export function Inspector() {
     }
   }
 
-  return <aside className="soc-inspector">{content}</aside>
+  const panelKey = `${selection.type}-${selection.id}`
+
+  return (
+    <aside className="soc-inspector">
+      <div key={panelKey}>{content}</div>
+    </aside>
+  )
 }

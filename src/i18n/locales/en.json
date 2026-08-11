@@ -149,6 +149,9 @@
     "high": "High",
     "critical": "Critical"
   },
+  "units": {
+    "speedKph": "{{value}} km/h"
+  },
   "containerState": {
     "stacked": "Stacked",
     "on_vehicle": "On vehicle",

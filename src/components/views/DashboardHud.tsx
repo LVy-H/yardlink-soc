@@ -60,7 +60,9 @@ export function DashboardHud() {
             className={`soc-dashboard-hud__kpi${tone ? ` soc-dashboard-hud__kpi--${tone}` : ''}`}
             onClick={() => handleKpiClick(key)}
           >
-            <span className="soc-dashboard-hud__kpi-value">{kpis[key]}</span>
+            <span key={kpis[key]} className="soc-dashboard-hud__kpi-value">
+              {kpis[key]}
+            </span>
             <span className="soc-dashboard-hud__kpi-label">{t(labelKey)}</span>
           </button>
         ))}

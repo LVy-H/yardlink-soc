@@ -149,6 +149,9 @@
     "high": "Cao",
     "critical": "Nghiêm trọng"
   },
+  "units": {
+    "speedKph": "{{value}} km/h"
+  },
   "containerState": {
     "stacked": "Trong kho",
     "on_vehicle": "Trên xe",

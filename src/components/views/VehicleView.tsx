@@ -35,7 +35,9 @@ function VehicleRow({ vehicle }: { vehicle: Vehicle }) {
         <span className="soc-vehicle-row__callsign">{vehicle.callsign}</span>
         <span className="soc-vehicle-row__status">{t(`status.${vehicle.status}`)}</span>
         <span className="soc-vehicle-row__battery">{Math.round(vehicle.batteryPct)}%</span>
-        <span className="soc-vehicle-row__speed">{vehicle.speedKph.toFixed(0)} km/h</span>
+        <span className="soc-vehicle-row__speed">
+          {t('units.speedKph', { value: vehicle.speedKph.toFixed(0) })}
+        </span>
       </button>
       <div className="soc-vehicle-row__actions">
         <button
