@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Container, Incident, Mission, Vehicle } from '../../domain/types'
+import { defaultResolutionAction } from '../../domain/incidentActions'
 import { useSimStore } from '../../store/simStore'
 import { useUiStore } from '../../store/uiStore'
 
@@ -156,16 +157,7 @@ function IncidentPanel({ incident }: { incident: Incident }) {
     : undefined
   const canAck = incident.status === 'open'
   const canResolve = incident.status !== 'resolved'
-  const resolveAction =
-    incident.type === 'low_battery'
-      ? 'send_to_charge'
-      : incident.type === 'obstacle'
-        ? 'clear_path'
-        : incident.type === 'link_lost'
-          ? 'reset_link'
-          : incident.type === 'gps_lost'
-            ? 'reset_gps'
-            : 'recalibrate'
+  const resolveAction = defaultResolutionAction(incident.type)
 
   return (
     <div className="soc-inspector__panel">

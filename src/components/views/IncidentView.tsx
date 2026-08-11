@@ -1,23 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  defaultResolutionAction,
+  RESOLUTION_ACTIONS,
+  resolutionLabelKey,
+} from '../../domain/incidentActions'
 import { sortedActiveIncidents } from '../../domain/selectors'
-import type { Incident, IncidentType } from '../../domain/types'
+import type { Incident } from '../../domain/types'
 import { useSimStore } from '../../store/simStore'
 import { useUiStore } from '../../store/uiStore'
-
-const RESOLUTION_ACTIONS: Record<IncidentType, string[]> = {
-  obstacle: ['clear_path'],
-  gps_lost: ['reset_gps'],
-  link_lost: ['reset_link'],
-  low_battery: ['send_to_charge'],
-  sensor: ['recalibrate'],
-  wrong_route: ['reassign_mission'],
-  emergency: ['emergency_clear'],
-}
-
-function resolutionLabelKey(action: string): string {
-  return `incidents.actions.${action}`
-}
 
 function IncidentRow({ incident }: { incident: Incident }) {
   const { t } = useTranslation()
@@ -27,7 +18,7 @@ function IncidentRow({ incident }: { incident: Incident }) {
   const selectEntity = useUiStore((s) => s.selectEntity)
   const selection = useUiStore((s) => s.selection)
 
-  const [action, setAction] = useState(RESOLUTION_ACTIONS[incident.type][0] ?? '')
+  const [action, setAction] = useState(defaultResolutionAction(incident.type))
 
   const vehicle = incident.vehicleId
     ? vehicles.find((v) => v.id === incident.vehicleId)
