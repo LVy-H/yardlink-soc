@@ -8,6 +8,7 @@ import {
   createMission,
   holdVehicle,
   recallToCharge,
+  reassignMission,
   releaseVehicle,
   resolveIncident,
   setAutoDispatch,
@@ -27,6 +28,7 @@ interface SimStore {
   step: (dtSec: number) => void
   createMission: (input: CreateMissionInput) => void
   assignMission: (missionId: string, vehicleId: string) => void
+  reassignMission: (missionId: string, vehicleId: string) => void
   cancelMission: (missionId: string) => void
   ackIncident: (incidentId: string) => void
   resolveIncident: (incidentId: string, resolutionAction?: string) => void
@@ -54,6 +56,9 @@ export const useSimStore = create<SimStore>((set, get) => ({
 
   assignMission: (missionId, vehicleId) =>
     set({ world: assignMission(get().world, missionId, vehicleId) }),
+
+  reassignMission: (missionId, vehicleId) =>
+    set({ world: reassignMission(get().world, missionId, vehicleId) }),
 
   cancelMission: (missionId) => set({ world: cancelMission(get().world, missionId) }),
 

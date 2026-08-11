@@ -1,4 +1,53 @@
-import type { VehicleStatus, WorldState } from './types'
+import type { Container, Mission, MissionStatus, VehicleStatus, WorldState } from './types'
+
+export type MissionPipelineStage = 'pending' | 'loading' | 'in_transit' | 'delivered'
+
+const PIPELINE_STAGES: MissionPipelineStage[] = ['pending', 'loading', 'in_transit', 'delivered']
+
+export function missionPipelineStage(status: MissionStatus): MissionPipelineStage | 'cancelled' {
+  switch (status) {
+    case 'pending':
+    case 'assigned':
+      return 'pending'
+    case 'loading':
+      return 'loading'
+    case 'in_transit':
+    case 'unloading':
+      return 'in_transit'
+    case 'delivered':
+      return 'delivered'
+    case 'cancelled':
+      return 'cancelled'
+  }
+}
+
+export function missionsByPipelineStage(missions: Mission[]): Record<MissionPipelineStage, Mission[]> {
+  const buckets = Object.fromEntries(PIPELINE_STAGES.map((s) => [s, [] as Mission[]])) as Record<
+    MissionPipelineStage,
+    Mission[]
+  >
+
+  for (const mission of missions) {
+    const stage = missionPipelineStage(mission.status)
+    if (stage !== 'cancelled') buckets[stage].push(mission)
+  }
+
+  return buckets
+}
+
+export function freeContainers(containers: Container[], missions: Mission[]): Container[] {
+  const busyIds = new Set(
+    missions
+      .filter((m) => m.status !== 'delivered' && m.status !== 'cancelled')
+      .map((m) => m.containerId),
+  )
+
+  return containers.filter(
+    (c) =>
+      (c.state === 'stacked' || c.state === 'at_quay' || c.state === 'at_gate') &&
+      !busyIds.has(c.id),
+  )
+}
 
 export interface FleetKpis {
   total: number

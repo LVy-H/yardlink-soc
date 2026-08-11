@@ -94,6 +94,37 @@ export function assignMission(
   return { ...world, missions, vehicles }
 }
 
+export function reassignMission(
+  world: WorldState,
+  missionId: string,
+  vehicleId: string,
+): WorldState {
+  const mission = world.missions.find((m) => m.id === missionId)
+  if (!mission || mission.status !== 'assigned') return world
+
+  const vehicles = world.vehicles.map((v) => {
+    if (v.missionId !== missionId) return v
+    return {
+      ...v,
+      status: 'available' as const,
+      missionId: undefined,
+      routeCoords: undefined,
+      routeNodeIds: undefined,
+      targetNodeId: undefined,
+      routeProgress: 0,
+      speedKph: 20,
+    }
+  })
+
+  const missions = world.missions.map((m) =>
+    m.id === missionId
+      ? { ...m, status: 'pending' as const, vehicleId: undefined, updatedAt: world.simTimeSec }
+      : m,
+  )
+
+  return assignMission({ ...world, vehicles, missions }, missionId, vehicleId)
+}
+
 export function createMission(world: WorldState, input: CreateMissionInput): WorldState {
   const mission: Mission = {
     id: `mission-${world.nextMissionSeq}`,

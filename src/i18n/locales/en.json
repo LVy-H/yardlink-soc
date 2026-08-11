@@ -73,6 +73,28 @@
     "release": "Release",
     "recall": "Recall to charge"
   },
+  "missions": {
+    "pipeline": "Mission pipeline",
+    "stagePending": "Pending",
+    "stageLoading": "Loading",
+    "stageInTransit": "In transit",
+    "stageDelivered": "Delivered",
+    "create": "Create mission",
+    "container": "Container",
+    "pickup": "Pickup",
+    "dropoff": "Dropoff",
+    "vehicle": "Vehicle (optional)",
+    "vehicleNone": "Assign later",
+    "selectContainer": "Select container",
+    "selectVehicle": "Select vehicle",
+    "submit": "Create",
+    "assign": "Assign",
+    "reassign": "Reassign",
+    "cancel": "Cancel",
+    "empty": "None",
+    "showing": "{{count}} active missions",
+    "cancelledSection": "Cancelled"
+  },
   "status": {
     "available": "Available",
     "running": "Running",

@@ -2,6 +2,21 @@ import { describe, it, expect } from 'vitest'
 import { useSimStore } from '../simStore'
 
 describe('sim store actions', () => {
+  it('createMission adds pending mission', () => {
+    useSimStore.getState().reset(1)
+    const before = useSimStore.getState().world.missions.length
+    useSimStore.getState().createMission({
+      containerId: 'OOLU7043953',
+      pickupNodeId: 'stack_1',
+      dropoffNodeId: 'gate_main',
+    })
+    expect(useSimStore.getState().world.missions.length).toBe(before + 1)
+    const created = useSimStore.getState().world.missions.at(-1)!
+    expect(created.status).toBe('pending')
+    expect(created.pickupNodeId).toBe('stack_1')
+    expect(created.dropoffNodeId).toBe('gate_main')
+  })
+
   it('assignMission attaches vehicle', () => {
     useSimStore.getState().reset(42)
     const { missions, vehicles } = useSimStore.getState().world

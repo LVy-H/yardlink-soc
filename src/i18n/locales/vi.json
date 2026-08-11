@@ -73,6 +73,28 @@
     "release": "Thả",
     "recall": "Gọi về sạc"
   },
+  "missions": {
+    "pipeline": "Quy trình nhiệm vụ",
+    "stagePending": "Chờ xử lý",
+    "stageLoading": "Đang xếp dỡ",
+    "stageInTransit": "Đang vận chuyển",
+    "stageDelivered": "Đã giao",
+    "create": "Tạo nhiệm vụ",
+    "container": "Container",
+    "pickup": "Lấy hàng",
+    "dropoff": "Giao hàng",
+    "vehicle": "Phương tiện (tùy chọn)",
+    "vehicleNone": "Phân công sau",
+    "selectContainer": "Chọn container",
+    "selectVehicle": "Chọn phương tiện",
+    "submit": "Tạo",
+    "assign": "Phân công",
+    "reassign": "Phân công lại",
+    "cancel": "Hủy",
+    "empty": "Không có",
+    "showing": "{{count}} nhiệm vụ đang hoạt động",
+    "cancelledSection": "Đã hủy"
+  },
   "status": {
     "available": "Sẵn sàng",
     "running": "Đang chạy",
