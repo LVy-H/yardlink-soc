@@ -1,0 +1,226 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Container, Incident, Mission, Vehicle } from '../../domain/types'
+import { useSimStore } from '../../store/simStore'
+import { useUiStore } from '../../store/uiStore'
+
+function SiteSummary() {
+  const { t } = useTranslation()
+  const vehicleCount = useSimStore((s) => s.world.vehicles.length)
+  const missionCount = useSimStore((s) => s.world.missions.length)
+  const openIncidents = useSimStore(
+    (s) => s.world.incidents.filter((i) => i.status === 'open').length,
+  )
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t('inspector.siteSummary')}</h2>
+      <p className="soc-inspector__blurb">{t('inspector.siteBlurb')}</p>
+      <dl className="soc-inspector__stats">
+        <div>
+          <dt>{t('inspector.fleetSize')}</dt>
+          <dd>{vehicleCount}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.activeMissions')}</dt>
+          <dd>{missionCount}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.openIncidents')}</dt>
+          <dd>{openIncidents}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function VehiclePanel({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t('inspector.vehicle')}</h2>
+      <dl className="soc-inspector__detail">
+        <div>
+          <dt>{t('inspector.callsign')}</dt>
+          <dd>{vehicle.callsign}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.status')}</dt>
+          <dd>{t(`status.${vehicle.status}`)}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.battery')}</dt>
+          <dd>{Math.round(vehicle.batteryPct)}%</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.speed')}</dt>
+          <dd>{vehicle.speedKph.toFixed(1)} km/h</dd>
+        </div>
+        {vehicle.missionId && (
+          <div>
+            <dt>{t('inspector.missionId')}</dt>
+            <dd>{vehicle.missionId}</dd>
+          </div>
+        )}
+        {vehicle.containerId && (
+          <div>
+            <dt>{t('inspector.containerId')}</dt>
+            <dd>{vehicle.containerId}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  )
+}
+
+function MissionPanel({ mission }: { mission: Mission }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t('inspector.mission')}</h2>
+      <dl className="soc-inspector__detail">
+        <div>
+          <dt>{t('inspector.code')}</dt>
+          <dd>{mission.code}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.status')}</dt>
+          <dd>{t(`missionStatus.${mission.status}`)}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.progress')}</dt>
+          <dd>{Math.round(mission.progress * 100)}%</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.pickup')}</dt>
+          <dd>{mission.pickupNodeId}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.dropoff')}</dt>
+          <dd>{mission.dropoffNodeId}</dd>
+        </div>
+        {mission.vehicleId && (
+          <div>
+            <dt>{t('inspector.vehicle')}</dt>
+            <dd>{mission.vehicleId}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  )
+}
+
+function IncidentPanel({ incident }: { incident: Incident }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t('inspector.incident')}</h2>
+      <dl className="soc-inspector__detail">
+        <div>
+          <dt>{t('inspector.type')}</dt>
+          <dd>{t(`incidentType.${incident.type}`)}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.severity')}</dt>
+          <dd className={`soc-inspector__severity soc-inspector__severity--${incident.severity}`}>
+            {t(`severity.${incident.severity}`)}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('inspector.status')}</dt>
+          <dd>{t(`incidentStatus.${incident.status}`)}</dd>
+        </div>
+        <div className="soc-inspector__detail--wide">
+          <dt>{t('inspector.message')}</dt>
+          <dd>{incident.message}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function ContainerPanel({ container }: { container: Container }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t('inspector.container')}</h2>
+      <dl className="soc-inspector__detail">
+        <div>
+          <dt>{t('inspector.containerId')}</dt>
+          <dd>{container.id}</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.size')}</dt>
+          <dd>{container.isoSize}′</dd>
+        </div>
+        <div>
+          <dt>{t('inspector.status')}</dt>
+          <dd>{t(`containerState.${container.state}`)}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function NotFoundPanel({ labelKey }: { labelKey: string }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="soc-inspector__panel">
+      <h2 className="soc-inspector__title">{t(labelKey)}</h2>
+      <p className="soc-inspector__blurb">{t('inspector.notFound')}</p>
+    </div>
+  )
+}
+
+export function Inspector() {
+  const selection = useUiStore((s) => s.selection)
+  const world = useSimStore((s) => s.world)
+
+  if (!selection) {
+    return (
+      <aside className="soc-inspector">
+        <SiteSummary />
+      </aside>
+    )
+  }
+
+  let content: ReactNode
+
+  switch (selection.type) {
+    case 'vehicle': {
+      const vehicle = world.vehicles.find((v) => v.id === selection.id)
+      content = vehicle ? <VehiclePanel vehicle={vehicle} /> : <NotFoundPanel labelKey="inspector.vehicle" />
+      break
+    }
+    case 'mission': {
+      const mission = world.missions.find((m) => m.id === selection.id)
+      content = mission ? <MissionPanel mission={mission} /> : <NotFoundPanel labelKey="inspector.mission" />
+      break
+    }
+    case 'incident': {
+      const incident = world.incidents.find((i) => i.id === selection.id)
+      content = incident ? (
+        <IncidentPanel incident={incident} />
+      ) : (
+        <NotFoundPanel labelKey="inspector.incident" />
+      )
+      break
+    }
+    case 'container': {
+      const container = world.containers.find((c) => c.id === selection.id)
+      content = container ? (
+        <ContainerPanel container={container} />
+      ) : (
+        <NotFoundPanel labelKey="inspector.container" />
+      )
+      break
+    }
+  }
+
+  return <aside className="soc-inspector">{content}</aside>
+}

@@ -4,11 +4,53 @@
     "site": "Maasvlakte II"
   },
   "nav": {
+    "label": "Main navigation",
     "dashboard": "Dashboard",
     "map": "Live Map",
     "vehicles": "Vehicles",
     "missions": "Missions",
-    "incidents": "Incidents"
+    "incidents": "Incidents",
+    "incidentBadge": "{{count}} open incidents"
+  },
+  "topbar": {
+    "simClock": "Sim time",
+    "speed": "Speed",
+    "autoDispatch": "Auto-dispatch",
+    "autoDispatchOn": "On",
+    "autoDispatchOff": "Off",
+    "language": "Language"
+  },
+  "inspector": {
+    "siteSummary": "Site overview",
+    "siteBlurb": "Maasvlakte II container terminal — autonomous yard operations simulation.",
+    "fleetSize": "Fleet size",
+    "activeMissions": "Total missions",
+    "openIncidents": "Open incidents",
+    "vehicle": "Vehicle",
+    "mission": "Mission",
+    "incident": "Incident",
+    "container": "Container",
+    "callsign": "Callsign",
+    "status": "Status",
+    "battery": "Battery",
+    "speed": "Speed",
+    "missionId": "Mission",
+    "containerId": "Container",
+    "severity": "Severity",
+    "message": "Message",
+    "code": "Code",
+    "progress": "Progress",
+    "pickup": "Pickup",
+    "dropoff": "Dropoff",
+    "type": "Type",
+    "size": "Size",
+    "notFound": "Selection no longer exists in the simulation."
+  },
+  "view": {
+    "comingSoon": "Full view coming in a future update.",
+    "vehiclesPlaceholder": "Filterable vehicle list and fleet actions will appear here.",
+    "missionsPlaceholder": "Mission pipeline and create/assign controls will appear here.",
+    "incidentsPlaceholder": "Incident queue with ack/resolve actions will appear here."
   },
   "status": {
     "available": "Available",
@@ -17,5 +59,40 @@
     "charging": "Charging",
     "error": "Error",
     "held": "Held"
+  },
+  "missionStatus": {
+    "pending": "Pending",
+    "assigned": "Assigned",
+    "loading": "Loading",
+    "in_transit": "In transit",
+    "unloading": "Unloading",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "incidentStatus": {
+    "open": "Open",
+    "acknowledged": "Acknowledged",
+    "resolved": "Resolved"
+  },
+  "incidentType": {
+    "obstacle": "Obstacle",
+    "gps_lost": "GPS lost",
+    "link_lost": "Link lost",
+    "low_battery": "Low battery",
+    "sensor": "Sensor fault",
+    "wrong_route": "Wrong route",
+    "emergency": "Emergency"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "containerState": {
+    "stacked": "Stacked",
+    "on_vehicle": "On vehicle",
+    "at_quay": "At quay",
+    "at_gate": "At gate"
   }
 }

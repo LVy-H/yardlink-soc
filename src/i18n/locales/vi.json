@@ -4,11 +4,53 @@
     "site": "Maasvlakte II"
   },
   "nav": {
+    "label": "Điều hướng chính",
     "dashboard": "Bảng điều khiển",
     "map": "Bản đồ trực tiếp",
     "vehicles": "Phương tiện",
     "missions": "Nhiệm vụ",
-    "incidents": "Sự cố"
+    "incidents": "Sự cố",
+    "incidentBadge": "{{count}} sự cố đang mở"
+  },
+  "topbar": {
+    "simClock": "Thời gian mô phỏng",
+    "speed": "Tốc độ",
+    "autoDispatch": "Tự động phân công",
+    "autoDispatchOn": "Bật",
+    "autoDispatchOff": "Tắt",
+    "language": "Ngôn ngữ"
+  },
+  "inspector": {
+    "siteSummary": "Tổng quan bãi",
+    "siteBlurb": "Bãi container Maasvlakte II — mô phỏng vận hành bãi tự động.",
+    "fleetSize": "Quy mô đội xe",
+    "activeMissions": "Tổng nhiệm vụ",
+    "openIncidents": "Sự cố đang mở",
+    "vehicle": "Phương tiện",
+    "mission": "Nhiệm vụ",
+    "incident": "Sự cố",
+    "container": "Container",
+    "callsign": "Mã hiệu",
+    "status": "Trạng thái",
+    "battery": "Pin",
+    "speed": "Tốc độ",
+    "missionId": "Nhiệm vụ",
+    "containerId": "Container",
+    "severity": "Mức độ",
+    "message": "Thông báo",
+    "code": "Mã",
+    "progress": "Tiến độ",
+    "pickup": "Lấy hàng",
+    "dropoff": "Giao hàng",
+    "type": "Loại",
+    "size": "Kích thước",
+    "notFound": "Lựa chọn không còn tồn tại trong mô phỏng."
+  },
+  "view": {
+    "comingSoon": "Giao diện đầy đủ sẽ có trong bản cập nhật sau.",
+    "vehiclesPlaceholder": "Danh sách phương tiện có bộ lọc và thao tác đội xe sẽ hiển thị tại đây.",
+    "missionsPlaceholder": "Quy trình nhiệm vụ và điều khiển tạo/phân công sẽ hiển thị tại đây.",
+    "incidentsPlaceholder": "Hàng đợi sự cố với thao tác xác nhận/giải quyết sẽ hiển thị tại đây."
   },
   "status": {
     "available": "Sẵn sàng",
@@ -17,5 +59,40 @@
     "charging": "Đang sạc",
     "error": "Lỗi",
     "held": "Tạm giữ"
+  },
+  "missionStatus": {
+    "pending": "Chờ xử lý",
+    "assigned": "Đã phân công",
+    "loading": "Đang xếp dỡ",
+    "in_transit": "Đang vận chuyển",
+    "unloading": "Đang dỡ hàng",
+    "delivered": "Đã giao",
+    "cancelled": "Đã hủy"
+  },
+  "incidentStatus": {
+    "open": "Đang mở",
+    "acknowledged": "Đã xác nhận",
+    "resolved": "Đã giải quyết"
+  },
+  "incidentType": {
+    "obstacle": "Vật cản",
+    "gps_lost": "Mất GPS",
+    "link_lost": "Mất kết nối",
+    "low_battery": "Pin yếu",
+    "sensor": "Lỗi cảm biến",
+    "wrong_route": "Sai tuyến",
+    "emergency": "Khẩn cấp"
+  },
+  "severity": {
+    "low": "Thấp",
+    "medium": "Trung bình",
+    "high": "Cao",
+    "critical": "Nghiêm trọng"
+  },
+  "containerState": {
+    "stacked": "Trong kho",
+    "on_vehicle": "Trên xe",
+    "at_quay": "Tại cầu bến",
+    "at_gate": "Tại cổng"
   }
 }
