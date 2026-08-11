@@ -170,10 +170,17 @@ export function createWorld(seed = 42): WorldState {
 function pickEndpoints(rng: () => number): { pickupNodeId: string; dropoffNodeId: string } {
   const stacks = Object.values(yardGraph.nodes).filter((n) => n.kind === 'stack')
   const quays = Object.values(yardGraph.nodes).filter((n) => n.kind === 'quay')
-  const pickup = quays[Math.floor(rng() * quays.length)]
-  let dropoff = stacks[Math.floor(rng() * stacks.length)]
-  if (dropoff.id === pickup.id) {
-    dropoff = stacks[(stacks.indexOf(dropoff) + 1) % stacks.length]
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const pickup = quays[Math.floor(rng() * quays.length)]
+    let dropoff = stacks[Math.floor(rng() * stacks.length)]
+    if (dropoff.id === pickup.id) {
+      dropoff = stacks[(stacks.indexOf(dropoff) + 1) % stacks.length]
+    }
+    if (dropoff.id !== pickup.id && shortestPath(pickup.id, dropoff.id).length >= 2) {
+      return { pickupNodeId: pickup.id, dropoffNodeId: dropoff.id }
+    }
   }
-  return { pickupNodeId: pickup.id, dropoffNodeId: dropoff.id }
+
+  return { pickupNodeId: 'quay_a', dropoffNodeId: 'stack_1' }
 }

@@ -1,4 +1,5 @@
-import type { Mission, Vehicle, WorldState } from '../domain/types'
+import type { Container, Mission, Vehicle, WorldState } from '../domain/types'
+import { yardGraph } from '../data/yardGraph'
 import { advanceMission } from './missionFsm'
 import { interpolateAlong, pathCoordinates, shortestPath } from './pathing'
 import { mulberry32 } from './rng'
@@ -27,6 +28,16 @@ function speedDegPerSec(kph: number): number {
   return (kph / 3.6) * 1e-5
 }
 
+function isDegenerateRoute(
+  fromId: string | undefined,
+  toId: string | undefined,
+  routeCoords: [number, number][] | undefined,
+): boolean {
+  if (!toId) return true
+  if (fromId === toId) return true
+  return !routeCoords || routeCoords.length < 2
+}
+
 function withPosition(v: Vehicle, coords: [number, number][], t: number): Vehicle {
   const pos = interpolateAlong(coords, t)
   return {
@@ -50,6 +61,13 @@ function dwellForLeg(missionId: string): number {
   let h = 0
   for (let i = 0; i < missionId.length; i++) h = (h * 31 + missionId.charCodeAt(i)) >>> 0
   return 15 + (h % 26)
+}
+
+function containerStateAtNode(nodeId: string): Container['state'] {
+  const kind = yardGraph.nodes[nodeId]?.kind
+  if (kind === 'quay') return 'at_quay'
+  if (kind === 'gate') return 'at_gate'
+  return 'stacked'
 }
 
 function spawnLowBatteryIncident(world: WorldState, vehicle: Vehicle): WorldState {
@@ -78,6 +96,88 @@ function spawnLowBatteryIncident(world: WorldState, vehicle: Vehicle): WorldStat
   }
 }
 
+function applyArrival(
+  vehicle: Vehicle,
+  mission: Mission,
+): { vehicle: Vehicle; mission: Mission } {
+  const atPickup = vehicle.targetNodeId === mission.pickupNodeId
+  const atDropoff = vehicle.targetNodeId === mission.dropoffNodeId
+
+  if (mission.status === 'assigned' && atPickup) {
+    return {
+      mission: {
+        ...mission,
+        status: advanceMission(mission.status, 'arrive_pickup'),
+        progress: 25,
+      },
+      vehicle: {
+        ...vehicle,
+        status: 'loading',
+        currentNodeId: mission.pickupNodeId,
+        dwellRemainingSec: dwellForLeg(mission.id),
+        routeProgress: 1,
+        routeCoords: undefined,
+        routeNodeIds: undefined,
+        targetNodeId: undefined,
+        speedKph: DEFAULT_SPEED_KPH,
+      },
+    }
+  }
+
+  if (mission.status === 'in_transit' && atDropoff) {
+    return {
+      mission: {
+        ...mission,
+        status: advanceMission(mission.status, 'arrive_dropoff'),
+        progress: 85,
+      },
+      vehicle: {
+        ...vehicle,
+        status: 'running',
+        speedKph: 0,
+        currentNodeId: mission.dropoffNodeId,
+        dwellRemainingSec: dwellForLeg(mission.id),
+        routeProgress: 1,
+        routeCoords: undefined,
+        routeNodeIds: undefined,
+        targetNodeId: undefined,
+      },
+    }
+  }
+
+  return { vehicle: { ...vehicle, currentNodeId: vehicle.targetNodeId }, mission }
+}
+
+function applyContainerUpdates(
+  containers: Container[],
+  prevMissions: Mission[],
+  nextMissions: Mission[],
+): Container[] {
+  const map = new Map(containers.map((c) => [c.id, { ...c }]))
+
+  for (const nm of nextMissions) {
+    const om = prevMissions.find((m) => m.id === nm.id)
+    if (!om || om.status === nm.status) continue
+
+    if (om.status === 'loading' && nm.status === 'in_transit') {
+      const c = map.get(nm.containerId)
+      if (c) map.set(nm.containerId, { ...c, state: 'on_vehicle' })
+    }
+
+    if (om.status === 'unloading' && nm.status === 'delivered') {
+      const c = map.get(nm.containerId)
+      if (c) {
+        map.set(nm.containerId, {
+          ...c,
+          state: containerStateAtNode(nm.dropoffNodeId),
+        })
+      }
+    }
+  }
+
+  return [...map.values()]
+}
+
 function stepVehicle(
   v: Vehicle,
   mission: Mission | undefined,
@@ -103,101 +203,95 @@ function stepVehicle(
     return { vehicle, mission: updatedMission }
   }
 
-  if (vehicle.status === 'loading' && updatedMission && vehicle.dwellRemainingSec !== undefined) {
+  // Pickup dwell — vehicle.status === 'loading' && mission.status === 'loading'
+  if (vehicle.status === 'loading' && updatedMission?.status === 'loading' && vehicle.dwellRemainingSec !== undefined) {
     vehicle.dwellRemainingSec = Math.max(0, vehicle.dwellRemainingSec - dtSec)
     vehicle.batteryPct = Math.max(0, vehicle.batteryPct - BATTERY_DRAIN_LOADING * dtSec)
 
     if (vehicle.dwellRemainingSec <= 0) {
-      if (updatedMission.status === 'loading') {
-        const nextStatus = advanceMission(updatedMission.status, 'finish_load')
-        const route = buildRoute(vehicle.currentNodeId!, updatedMission.dropoffNodeId)
-        vehicle = {
-          ...vehicle,
-          status: 'running',
-          containerId: updatedMission.containerId,
-          dwellRemainingSec: undefined,
-          routeProgress: 0,
-          ...route,
-        }
-        updatedMission = { ...updatedMission, status: nextStatus, progress: 55 }
-      } else if (updatedMission.status === 'unloading') {
-        const nextStatus = advanceMission(updatedMission.status, 'finish_unload')
-        vehicle = {
-          ...vehicle,
-          status: 'available',
-          missionId: undefined,
-          containerId: undefined,
-          dwellRemainingSec: undefined,
-          routeCoords: undefined,
-          routeNodeIds: undefined,
-          targetNodeId: undefined,
-          routeProgress: 0,
-        }
-        updatedMission = {
-          ...updatedMission,
-          status: nextStatus,
-          progress: 100,
-          vehicleId: undefined,
-        }
+      const nextStatus = advanceMission(updatedMission.status, 'finish_load')
+      const route = buildRoute(vehicle.currentNodeId!, updatedMission.dropoffNodeId)
+      vehicle = {
+        ...vehicle,
+        status: 'running',
+        containerId: updatedMission.containerId,
+        dwellRemainingSec: undefined,
+        routeProgress: 0,
+        speedKph: DEFAULT_SPEED_KPH,
+        ...route,
+      }
+      updatedMission = { ...updatedMission, status: nextStatus, progress: 55 }
+    }
+    return { vehicle, mission: updatedMission }
+  }
+
+  // Unload dwell — vehicle.status === 'running' (speed 0) && mission.status === 'unloading'
+  if (
+    vehicle.status === 'running' &&
+    updatedMission?.status === 'unloading' &&
+    vehicle.dwellRemainingSec !== undefined
+  ) {
+    vehicle.speedKph = 0
+    vehicle.dwellRemainingSec = Math.max(0, vehicle.dwellRemainingSec - dtSec)
+    vehicle.batteryPct = Math.max(0, vehicle.batteryPct - BATTERY_DRAIN_LOADING * dtSec)
+
+    if (vehicle.dwellRemainingSec <= 0) {
+      const nextStatus = advanceMission(updatedMission.status, 'finish_unload')
+      vehicle = {
+        ...vehicle,
+        status: 'available',
+        missionId: undefined,
+        containerId: undefined,
+        dwellRemainingSec: undefined,
+        routeCoords: undefined,
+        routeNodeIds: undefined,
+        targetNodeId: undefined,
+        routeProgress: 0,
+        speedKph: DEFAULT_SPEED_KPH,
+      }
+      updatedMission = {
+        ...updatedMission,
+        status: nextStatus,
+        progress: 100,
+        vehicleId: undefined,
       }
     }
     return { vehicle, mission: updatedMission }
   }
 
-  if (
-    vehicle.status === 'running' &&
-    vehicle.routeCoords &&
-    vehicle.routeCoords.length >= 2 &&
-    updatedMission
-  ) {
-    const len = pathLengthDeg(vehicle.routeCoords)
-    const kph = vehicle.speedKph || DEFAULT_SPEED_KPH
-    const deltaT = len > 0 ? (speedDegPerSec(kph) * dtSec) / len : 0
-    let t = vehicle.routeProgress + deltaT
+  if (vehicle.status === 'running' && updatedMission) {
+    const degenerate = isDegenerateRoute(
+      vehicle.currentNodeId,
+      vehicle.targetNodeId,
+      vehicle.routeCoords,
+    )
 
-    vehicle.batteryPct = Math.max(0, vehicle.batteryPct - BATTERY_DRAIN_RUNNING * dtSec)
-
-    if (t >= 1) {
-      t = 1
-      vehicle = withPosition(vehicle, vehicle.routeCoords, t)
+    if (degenerate && vehicle.targetNodeId) {
       vehicle.currentNodeId = vehicle.targetNodeId
-
-      const atPickup = vehicle.targetNodeId === updatedMission.pickupNodeId
-      const atDropoff = vehicle.targetNodeId === updatedMission.dropoffNodeId
-
-      if (updatedMission.status === 'assigned' && atPickup) {
-        updatedMission = {
-          ...updatedMission,
-          status: advanceMission(updatedMission.status, 'arrive_pickup'),
-          progress: 25,
-        }
-        vehicle = {
-          ...vehicle,
-          status: 'loading',
-          dwellRemainingSec: dwellForLeg(updatedMission.id),
-          routeCoords: undefined,
-          routeNodeIds: undefined,
-          targetNodeId: undefined,
-        }
-      } else if (updatedMission.status === 'in_transit' && atDropoff) {
-        updatedMission = {
-          ...updatedMission,
-          status: advanceMission(updatedMission.status, 'arrive_dropoff'),
-          progress: 85,
-        }
-        vehicle = {
-          ...vehicle,
-          status: 'loading',
-          dwellRemainingSec: dwellForLeg(updatedMission.id),
-          routeCoords: undefined,
-          routeNodeIds: undefined,
-          targetNodeId: undefined,
-        }
-      }
-    } else {
-      vehicle = withPosition(vehicle, vehicle.routeCoords, t)
+      const arrived = applyArrival(vehicle, updatedMission)
+      return { vehicle: arrived.vehicle, mission: arrived.mission }
     }
-  } else if (vehicle.status === 'running') {
+
+    if (vehicle.routeCoords && vehicle.routeCoords.length >= 2) {
+      const len = pathLengthDeg(vehicle.routeCoords)
+      const kph = vehicle.speedKph || DEFAULT_SPEED_KPH
+      const deltaT = len > 0 ? (speedDegPerSec(kph) * dtSec) / len : 0
+      let t = vehicle.routeProgress + deltaT
+
+      vehicle.batteryPct = Math.max(0, vehicle.batteryPct - BATTERY_DRAIN_RUNNING * dtSec)
+
+      if (t >= 1) {
+        t = 1
+        vehicle = withPosition(vehicle, vehicle.routeCoords, t)
+        vehicle.currentNodeId = vehicle.targetNodeId
+        const arrived = applyArrival(vehicle, updatedMission)
+        return { vehicle: arrived.vehicle, mission: arrived.mission }
+      }
+
+      vehicle = withPosition(vehicle, vehicle.routeCoords, t)
+      return { vehicle, mission: updatedMission }
+    }
+
     vehicle.batteryPct = Math.max(0, vehicle.batteryPct - BATTERY_DRAIN_RUNNING * dtSec)
   }
 
@@ -207,6 +301,7 @@ function stepVehicle(
 export function tick(world: WorldState, dtSec: number): WorldState {
   const simTimeSec = world.simTimeSec + dtSec
   const rng = mulberry32((world.rngSeed + Math.floor(simTimeSec * 10)) >>> 0)
+  const prevMissions = world.missions
 
   const missionMap = new Map(world.missions.map((m) => [m.id, { ...m }]))
   const vehicles = world.vehicles.map((v) => {
@@ -218,11 +313,15 @@ export function tick(world: WorldState, dtSec: number): WorldState {
     return result.vehicle
   })
 
+  const missions = [...missionMap.values()]
+  const containers = applyContainerUpdates(world.containers, prevMissions, missions)
+
   let nextWorld: WorldState = {
     ...world,
     simTimeSec,
     vehicles,
-    missions: [...missionMap.values()],
+    missions,
+    containers,
   }
 
   for (const v of nextWorld.vehicles) {

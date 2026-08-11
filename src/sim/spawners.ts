@@ -1,6 +1,7 @@
 import { yardGraph } from '../data/yardGraph'
 import { makeContainerId, makeMissionCode } from '../domain/ids'
 import type { Container, Mission, WorldState } from '../domain/types'
+import { advanceMission } from './missionFsm'
 import { shortestPath, pathCoordinates } from './pathing'
 
 const MISSION_SPAWN_MIN_SEC = 8
@@ -29,16 +30,21 @@ function pickMissionEndpoints(rng: () => number): { pickupNodeId: string; dropof
   const quays = Object.values(yardGraph.nodes).filter((n) => n.kind === 'quay')
   const gates = Object.values(yardGraph.nodes).filter((n) => n.kind === 'gate')
 
-  const pickupPool = rng() < 0.6 ? quays : stacks
-  const dropoffPool = rng() < 0.5 ? stacks : gates
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const pickupPool = rng() < 0.6 ? quays : stacks
+    const dropoffPool = rng() < 0.5 ? stacks : gates
 
-  const pickup = pickupPool[Math.floor(rng() * pickupPool.length)]
-  let dropoff = dropoffPool[Math.floor(rng() * dropoffPool.length)]
-  if (dropoff.id === pickup.id) {
-    dropoff = dropoffPool[(dropoffPool.indexOf(dropoff) + 1) % dropoffPool.length]
+    const pickup = pickupPool[Math.floor(rng() * pickupPool.length)]
+    let dropoff = dropoffPool[Math.floor(rng() * dropoffPool.length)]
+    if (dropoff.id === pickup.id) {
+      dropoff = dropoffPool[(dropoffPool.indexOf(dropoff) + 1) % dropoffPool.length]
+    }
+    if (dropoff.id !== pickup.id && shortestPath(pickup.id, dropoff.id).length >= 2) {
+      return { pickupNodeId: pickup.id, dropoffNodeId: dropoff.id }
+    }
   }
 
-  return { pickupNodeId: pickup.id, dropoffNodeId: dropoff.id }
+  return { pickupNodeId: 'quay_a', dropoffNodeId: 'gate_main' }
 }
 
 function graphDistance(fromId: string, toId: string): number {
@@ -64,18 +70,14 @@ export function nextIncidentSpawnDelay(rng: () => number): number {
 export function maybeSpawnMission(world: WorldState, rng: () => number, dtSec: number): WorldState {
   if (!world.autoDispatch) return world
 
-  let missionSpawnAccumulator = world.missionSpawnAccumulator + dtSec
-  let nextMissionSpawnSec = world.nextMissionSpawnSec
+  const missionSpawnAccumulator = world.missionSpawnAccumulator + dtSec
 
-  if (missionSpawnAccumulator < nextMissionSpawnSec) {
-    return { ...world, missionSpawnAccumulator, nextMissionSpawnSec }
+  if (missionSpawnAccumulator < world.nextMissionSpawnSec) {
+    return { ...world, missionSpawnAccumulator }
   }
 
-  missionSpawnAccumulator = 0
-  nextMissionSpawnSec = nextMissionSpawnDelay(rng)
-
   if (activeMissionCount(world) >= MAX_ACTIVE_MISSIONS) {
-    return { ...world, missionSpawnAccumulator, nextMissionSpawnSec }
+    return { ...world, missionSpawnAccumulator }
   }
 
   const { pickupNodeId, dropoffNodeId } = pickMissionEndpoints(rng)
@@ -108,8 +110,8 @@ export function maybeSpawnMission(world: WorldState, rng: () => number, dtSec: n
     containers: [...world.containers, container],
     missions: [...world.missions, mission],
     nextMissionSeq: world.nextMissionSeq + 1,
-    missionSpawnAccumulator,
-    nextMissionSpawnSec,
+    missionSpawnAccumulator: 0,
+    nextMissionSpawnSec: nextMissionSpawnDelay(rng),
   }
 }
 
@@ -180,7 +182,7 @@ export function autoAssignPendingMissions(world: WorldState): WorldState {
 
     missions[i] = {
       ...mission,
-      status: 'assigned',
+      status: advanceMission('pending', 'assign'),
       vehicleId: best.id,
       updatedAt: world.simTimeSec,
     }
