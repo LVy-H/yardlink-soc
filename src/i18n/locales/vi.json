@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "YardLink",
+    "site": "Maasvlakte II"
+  },
+  "nav": {
+    "dashboard": "Bảng điều khiển",
+    "map": "Bản đồ trực tiếp",
+    "vehicles": "Phương tiện",
+    "missions": "Nhiệm vụ",
+    "incidents": "Sự cố"
+  },
+  "status": {
+    "available": "Sẵn sàng",
+    "running": "Đang chạy",
+    "loading": "Đang xếp dỡ",
+    "charging": "Đang sạc",
+    "error": "Lỗi",
+    "held": "Tạm giữ"
+  }
+}
