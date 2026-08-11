@@ -138,6 +138,27 @@ export function createWorld(seed = 42): WorldState {
     vehicles.push(v)
   }
 
+  const pendingContainerId = makeContainerId(rng)
+  containers.push({
+    id: pendingContainerId,
+    isoSize: 20,
+    paint: CONTAINER_PAINTS[0],
+    state: 'at_quay',
+  })
+  missions.push({
+    id: `mission-${missionSeq}`,
+    code: makeMissionCode(missionSeq),
+    containerId: pendingContainerId,
+    pickupNodeId: 'quay_a',
+    dropoffNodeId: 'stack_1',
+    status: 'pending',
+    progress: 0,
+    etaSimSec: 600,
+    createdAt: simTimeSec,
+    updatedAt: simTimeSec,
+  })
+  missionSeq++
+
   // Seed one open incident for demo color
   const incidents = [
     {
