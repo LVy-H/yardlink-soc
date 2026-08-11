@@ -52,6 +52,27 @@
     "missionsPlaceholder": "Mission pipeline and create/assign controls will appear here.",
     "incidentsPlaceholder": "Incident queue with ack/resolve actions will appear here."
   },
+  "dashboard": {
+    "title": "Fleet overview",
+    "total": "Total",
+    "running": "Running",
+    "available": "Available",
+    "charging": "Charging",
+    "error": "Error",
+    "activeMissions": "Active missions",
+    "openIncidents": "Open incidents"
+  },
+  "vehicles": {
+    "filters": "Status filters",
+    "filterAll": "All",
+    "showing": "{{count}} of {{total}} vehicles",
+    "empty": "No vehicles match this filter."
+  },
+  "vehicleActions": {
+    "hold": "Hold",
+    "release": "Release",
+    "recall": "Recall to charge"
+  },
   "status": {
     "available": "Available",
     "running": "Running",

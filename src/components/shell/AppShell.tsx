@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { MapStage } from '../../map/MapStage'
 import { useUiStore } from '../../store/uiStore'
+import { DashboardHud } from '../views/DashboardHud'
+import { VehicleView } from '../views/VehicleView'
 import { Inspector } from './Inspector'
 import { LeftRail } from './LeftRail'
 import { TopBar } from './TopBar'
@@ -13,12 +15,18 @@ function ViewOverlay() {
     return null
   }
 
+  if (activeView === 'vehicles') {
+    return (
+      <div className="soc-view-overlay soc-view-overlay--panel">
+        <VehicleView />
+      </div>
+    )
+  }
+
   const placeholderKey =
-    activeView === 'vehicles'
-      ? 'view.vehiclesPlaceholder'
-      : activeView === 'missions'
-        ? 'view.missionsPlaceholder'
-        : 'view.incidentsPlaceholder'
+    activeView === 'missions'
+      ? 'view.missionsPlaceholder'
+      : 'view.incidentsPlaceholder'
 
   return (
     <div className="soc-view-overlay">
@@ -32,6 +40,8 @@ function ViewOverlay() {
 }
 
 export function AppShell() {
+  const activeView = useUiStore((s) => s.activeView)
+
   return (
     <div className="soc-shell">
       <TopBar />
@@ -39,6 +49,7 @@ export function AppShell() {
       <main className="soc-main">
         <div className="soc-map-cell">
           <MapStage />
+          {activeView === 'dashboard' && <DashboardHud />}
           <ViewOverlay />
         </div>
       </main>

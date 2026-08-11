@@ -52,6 +52,27 @@
     "missionsPlaceholder": "Quy trình nhiệm vụ và điều khiển tạo/phân công sẽ hiển thị tại đây.",
     "incidentsPlaceholder": "Hàng đợi sự cố với thao tác xác nhận/giải quyết sẽ hiển thị tại đây."
   },
+  "dashboard": {
+    "title": "Tổng quan đội xe",
+    "total": "Tổng",
+    "running": "Đang chạy",
+    "available": "Sẵn sàng",
+    "charging": "Đang sạc",
+    "error": "Lỗi",
+    "activeMissions": "Nhiệm vụ đang hoạt động",
+    "openIncidents": "Sự cố đang mở"
+  },
+  "vehicles": {
+    "filters": "Bộ lọc trạng thái",
+    "filterAll": "Tất cả",
+    "showing": "{{count}}/{{total}} phương tiện",
+    "empty": "Không có phương tiện phù hợp với bộ lọc này."
+  },
+  "vehicleActions": {
+    "hold": "Tạm giữ",
+    "release": "Thả",
+    "recall": "Gọi về sạc"
+  },
   "status": {
     "available": "Sẵn sàng",
     "running": "Đang chạy",

@@ -12,4 +12,14 @@ describe('sim store actions', () => {
     expect(m2.vehicleId).toBe(v.id)
     expect(m2.status).toBe('assigned')
   })
+
+  it('holdVehicle freezes movement', () => {
+    useSimStore.getState().reset(42)
+    const running = useSimStore.getState().world.vehicles.find((v) => v.status === 'running')!
+    useSimStore.getState().holdVehicle(running.id)
+    const held = useSimStore.getState().world.vehicles.find((v) => v.id === running.id)!
+    expect(held.status).toBe('held')
+    expect(held.speedKph).toBe(0)
+    expect(held.routeCoords).toBeUndefined()
+  })
 })

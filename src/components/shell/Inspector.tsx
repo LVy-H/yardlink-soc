@@ -36,6 +36,13 @@ function SiteSummary() {
 
 function VehiclePanel({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
+  const holdVehicle = useSimStore((s) => s.holdVehicle)
+  const releaseVehicle = useSimStore((s) => s.releaseVehicle)
+  const recallToCharge = useSimStore((s) => s.recallToCharge)
+
+  const canHold = vehicle.status !== 'held' && vehicle.status !== 'error'
+  const canRelease = vehicle.status === 'held'
+  const canRecall = vehicle.status !== 'charging' && vehicle.status !== 'error'
 
   return (
     <div className="soc-inspector__panel">
@@ -70,6 +77,32 @@ function VehiclePanel({ vehicle }: { vehicle: Vehicle }) {
           </div>
         )}
       </dl>
+      <div className="soc-inspector__actions">
+        <button
+          type="button"
+          className="soc-inspector__action"
+          disabled={!canHold}
+          onClick={() => holdVehicle(vehicle.id)}
+        >
+          {t('vehicleActions.hold')}
+        </button>
+        <button
+          type="button"
+          className="soc-inspector__action"
+          disabled={!canRelease}
+          onClick={() => releaseVehicle(vehicle.id)}
+        >
+          {t('vehicleActions.release')}
+        </button>
+        <button
+          type="button"
+          className="soc-inspector__action"
+          disabled={!canRecall}
+          onClick={() => recallToCharge(vehicle.id)}
+        >
+          {t('vehicleActions.recall')}
+        </button>
+      </div>
     </div>
   )
 }
