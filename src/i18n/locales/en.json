@@ -40,6 +40,7 @@
     "message": "Message",
     "code": "Code",
     "progress": "Progress",
+    "eta": "ETA",
     "pickup": "Pickup",
     "dropoff": "Dropoff",
     "type": "Type",
@@ -93,7 +94,8 @@
     "cancel": "Cancel",
     "empty": "None",
     "showing": "{{count}} active missions",
-    "cancelledSection": "Cancelled"
+    "cancelledSection": "Cancelled",
+    "eta": "ETA {{value}}"
   },
   "incidents": {
     "showing": "{{count}} active incidents",
@@ -148,6 +150,31 @@
     "medium": "Medium",
     "high": "High",
     "critical": "Critical"
+  },
+  "incidentMessages": {
+    "obstacle": "Obstacle reported on route",
+    "gps_lost": "GPS signal lost or degraded",
+    "link_lost": "Vehicle telemetry link lost",
+    "low_battery": "Battery below safe operating threshold",
+    "sensor": "Sensor calibration drift detected",
+    "wrong_route": "Route deviation detected",
+    "emergency": "Emergency stop activated"
+  },
+  "telemetry": {
+    "gps": "GPS",
+    "link": "Link",
+    "ok": "OK",
+    "fault": "Fault",
+    "gpsOk": "GPS OK",
+    "gpsFault": "GPS fault",
+    "linkOk": "Link OK",
+    "linkFault": "Link fault",
+    "alerts": "Alerts"
+  },
+  "vehicleAlerts": {
+    "drive_fault": "Drive fault",
+    "sensor_fault": "Sensor fault",
+    "route_deviation": "Route deviation"
   },
   "units": {
     "speedKph": "{{value}} km/h"

@@ -17,3 +17,7 @@ export function defaultResolutionAction(type: IncidentType): string {
 export function resolutionLabelKey(action: string): string {
   return `incidents.actions.${action}`
 }
+
+export function incidentMessageKey(type: IncidentType): string {
+  return `incidentMessages.${type}`
+}

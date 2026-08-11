@@ -9,6 +9,7 @@ import type { Mission, MissionStatus } from '../../domain/types'
 import { useSimStore } from '../../store/simStore'
 import { useUiStore } from '../../store/uiStore'
 import { CreateMissionForm } from '../forms/CreateMissionForm'
+import { formatEtaRemaining } from '../shell/formatSimTime'
 
 const PIPELINE_STAGES: MissionPipelineStage[] = ['pending', 'loading', 'in_transit', 'delivered']
 
@@ -72,6 +73,13 @@ function MissionCard({ mission }: { mission: Mission }) {
           <span className="soc-mission-card__vehicle">{vehicle.callsign}</span>
         )}
         <span className="soc-mission-card__progress">{Math.round(mission.progress)}%</span>
+        {mission.status !== 'pending' &&
+          mission.status !== 'delivered' &&
+          mission.status !== 'cancelled' && (
+            <span className="soc-mission-card__eta">
+              {t('missions.eta', { value: formatEtaRemaining(mission.etaSimSec) })}
+            </span>
+          )}
       </button>
 
       {(canAssign || canReassign || canCancel) && (

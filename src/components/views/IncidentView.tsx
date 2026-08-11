@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   defaultResolutionAction,
+  incidentMessageKey,
   RESOLUTION_ACTIONS,
   resolutionLabelKey,
 } from '../../domain/incidentActions'
@@ -41,7 +42,9 @@ function IncidentRow({ incident }: { incident: Incident }) {
           {t(`severity.${incident.severity}`)}
         </span>
         <span className="soc-incident-row__type">{t(`incidentType.${incident.type}`)}</span>
-        <span className="soc-incident-row__message">{incident.message}</span>
+        <span className="soc-incident-row__message">
+          {t(incidentMessageKey(incident.type), { defaultValue: incident.message })}
+        </span>
         {vehicle && (
           <span className="soc-incident-row__vehicle">{vehicle.callsign}</span>
         )}
@@ -122,7 +125,9 @@ export function IncidentView() {
             {resolved.map((incident) => (
               <li key={incident.id} className="soc-incident-row soc-incident-row--resolved">
                 <span className="soc-incident-row__type">{t(`incidentType.${incident.type}`)}</span>
-                <span className="soc-incident-row__message">{incident.message}</span>
+                <span className="soc-incident-row__message">
+                  {t(incidentMessageKey(incident.type), { defaultValue: incident.message })}
+                </span>
                 {incident.resolutionAction && (
                   <span className="soc-incident-row__resolution">
                     {t(resolutionLabelKey(incident.resolutionAction))}

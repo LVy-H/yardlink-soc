@@ -45,4 +45,16 @@ describe('sim store actions', () => {
     useSimStore.getState().resolveIncident(id, 'clear_path')
     expect(useSimStore.getState().world.incidents.find((i) => i.id === id)!.status).toBe('resolved')
   })
+
+  it('resolveIncident reset_gps restores vehicle gpsOk', () => {
+    useSimStore.getState().reset(42)
+    const vehicle = useSimStore.getState().world.vehicles.find((v) => !v.gpsOk)!
+    const id = useSimStore.getState().debugAddIncident({
+      type: 'gps_lost',
+      severity: 'low',
+      vehicleId: vehicle.id,
+    })
+    useSimStore.getState().resolveIncident(id, 'reset_gps')
+    expect(useSimStore.getState().world.vehicles.find((v) => v.id === vehicle.id)!.gpsOk).toBe(true)
+  })
 })

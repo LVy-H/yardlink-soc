@@ -1,6 +1,6 @@
 import { yardGraph } from '../data/yardGraph'
 import { makeContainerId, makeMissionCode } from '../domain/ids'
-import type { Container, Mission, WorldState } from '../domain/types'
+import type { Container, IncidentType, Mission, Vehicle, WorldState } from '../domain/types'
 import { advanceMission } from './missionFsm'
 import { shortestPath, pathCoordinates } from './pathing'
 
@@ -115,6 +115,27 @@ export function maybeSpawnMission(world: WorldState, rng: () => number, dtSec: n
   }
 }
 
+function applyIncidentVehicleEffect(vehicle: Vehicle, type: IncidentType): Vehicle {
+  switch (type) {
+    case 'gps_lost':
+      return { ...vehicle, gpsOk: false }
+    case 'link_lost':
+      return { ...vehicle, linkOk: false }
+    case 'sensor':
+      return vehicle.alerts.includes('sensor_fault')
+        ? vehicle
+        : { ...vehicle, alerts: [...vehicle.alerts, 'sensor_fault'] }
+    case 'emergency':
+      return { ...vehicle, status: 'held', speedKph: 0 }
+    case 'wrong_route':
+      return vehicle.alerts.includes('route_deviation')
+        ? vehicle
+        : { ...vehicle, alerts: [...vehicle.alerts, 'route_deviation'] }
+    default:
+      return vehicle
+  }
+}
+
 export function maybeSpawnIncident(world: WorldState, rng: () => number, dtSec: number): WorldState {
   let incidentSpawnAccumulator = world.incidentSpawnAccumulator + dtSec
   let nextIncidentSpawnSec = world.nextIncidentSpawnSec
@@ -144,8 +165,13 @@ export function maybeSpawnIncident(world: WorldState, rng: () => number, dtSec: 
     createdAt: world.simTimeSec,
   }
 
+  const vehicles = world.vehicles.map((v) =>
+    v.id === vehicle.id ? applyIncidentVehicleEffect(v, template.type) : v,
+  )
+
   return {
     ...world,
+    vehicles,
     incidents: [...world.incidents, incident],
     nextIncidentSeq: world.nextIncidentSeq + 1,
     incidentSpawnAccumulator,

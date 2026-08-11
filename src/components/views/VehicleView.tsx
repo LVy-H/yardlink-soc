@@ -38,6 +38,18 @@ function VehicleRow({ vehicle }: { vehicle: Vehicle }) {
         <span className="soc-vehicle-row__speed">
           {t('units.speedKph', { value: vehicle.speedKph.toFixed(0) })}
         </span>
+        <span className="soc-vehicle-row__telemetry">
+          {vehicle.gpsOk ? t('telemetry.gpsOk') : t('telemetry.gpsFault')}
+          {' · '}
+          {vehicle.linkOk ? t('telemetry.linkOk') : t('telemetry.linkFault')}
+        </span>
+        {vehicle.alerts.length > 0 && (
+          <span className="soc-vehicle-row__alerts">
+            {vehicle.alerts
+              .map((alert) => t(`vehicleAlerts.${alert}`, { defaultValue: alert }))
+              .join(', ')}
+          </span>
+        )}
       </button>
       <div className="soc-vehicle-row__actions">
         <button

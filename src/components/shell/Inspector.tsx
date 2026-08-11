@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Container, Incident, Mission, Vehicle } from '../../domain/types'
-import { defaultResolutionAction } from '../../domain/incidentActions'
+import { defaultResolutionAction, incidentMessageKey } from '../../domain/incidentActions'
 import { useSimStore } from '../../store/simStore'
 import { useUiStore } from '../../store/uiStore'
+import { formatEtaRemaining } from './formatSimTime'
 
 function SiteSummary() {
   const { t } = useTranslation()
@@ -77,6 +78,26 @@ function VehiclePanel({ vehicle }: { vehicle: Vehicle }) {
             <dd>{vehicle.containerId}</dd>
           </div>
         )}
+        <div>
+          <dt>{t('telemetry.gps')}</dt>
+          <dd>{vehicle.gpsOk ? t('telemetry.ok') : t('telemetry.fault')}</dd>
+        </div>
+        <div>
+          <dt>{t('telemetry.link')}</dt>
+          <dd>{vehicle.linkOk ? t('telemetry.ok') : t('telemetry.fault')}</dd>
+        </div>
+        {vehicle.alerts.length > 0 && (
+          <div className="soc-inspector__detail--wide">
+            <dt>{t('telemetry.alerts')}</dt>
+            <dd>
+              {vehicle.alerts.map((alert) => (
+                <span key={alert} className="soc-inspector__alert">
+                  {t(`vehicleAlerts.${alert}`, { defaultValue: alert })}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
       </dl>
       <div className="soc-inspector__actions">
         <button
@@ -125,8 +146,16 @@ function MissionPanel({ mission }: { mission: Mission }) {
         </div>
         <div>
           <dt>{t('inspector.progress')}</dt>
-          <dd>{Math.round(mission.progress * 100)}%</dd>
+          <dd>{Math.round(mission.progress)}%</dd>
         </div>
+        {mission.status !== 'pending' &&
+          mission.status !== 'delivered' &&
+          mission.status !== 'cancelled' && (
+            <div>
+              <dt>{t('inspector.eta')}</dt>
+              <dd>{formatEtaRemaining(mission.etaSimSec)}</dd>
+            </div>
+          )}
         <div>
           <dt>{t('inspector.pickup')}</dt>
           <dd>{mission.pickupNodeId}</dd>
@@ -185,7 +214,13 @@ function IncidentPanel({ incident }: { incident: Incident }) {
         )}
         <div className="soc-inspector__detail--wide">
           <dt>{t('inspector.message')}</dt>
-          <dd>{incident.message}</dd>
+          <dd>
+            {t(incidentMessageKey(incident.type), { defaultValue: incident.message })}
+            {incident.message &&
+              incident.message !== t(incidentMessageKey(incident.type)) && (
+                <span className="soc-inspector__message-detail"> — {incident.message}</span>
+              )}
+          </dd>
         </div>
       </dl>
       {(canAck || canResolve) && (

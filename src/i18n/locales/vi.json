@@ -40,6 +40,7 @@
     "message": "Thông báo",
     "code": "Mã",
     "progress": "Tiến độ",
+    "eta": "ETA",
     "pickup": "Lấy hàng",
     "dropoff": "Giao hàng",
     "type": "Loại",
@@ -93,7 +94,8 @@
     "cancel": "Hủy",
     "empty": "Không có",
     "showing": "{{count}} nhiệm vụ đang hoạt động",
-    "cancelledSection": "Đã hủy"
+    "cancelledSection": "Đã hủy",
+    "eta": "ETA {{value}}"
   },
   "incidents": {
     "showing": "{{count}} sự cố đang hoạt động",
@@ -148,6 +150,31 @@
     "medium": "Trung bình",
     "high": "Cao",
     "critical": "Nghiêm trọng"
+  },
+  "incidentMessages": {
+    "obstacle": "Phát hiện vật cản trên tuyến",
+    "gps_lost": "Tín hiệu GPS yếu hoặc mất",
+    "link_lost": "Mất kết nối telemetry phương tiện",
+    "low_battery": "Pin dưới ngưỡng vận hành an toàn",
+    "sensor": "Phát hiện lệch hiệu chuẩn cảm biến",
+    "wrong_route": "Phát hiện lệch tuyến",
+    "emergency": "Kích hoạt dừng khẩn cấp"
+  },
+  "telemetry": {
+    "gps": "GPS",
+    "link": "Kết nối",
+    "ok": "OK",
+    "fault": "Lỗi",
+    "gpsOk": "GPS OK",
+    "gpsFault": "Lỗi GPS",
+    "linkOk": "Kết nối OK",
+    "linkFault": "Lỗi kết nối",
+    "alerts": "Cảnh báo"
+  },
+  "vehicleAlerts": {
+    "drive_fault": "Lỗi truyền động",
+    "sensor_fault": "Lỗi cảm biến",
+    "route_deviation": "Lệch tuyến"
   },
   "units": {
     "speedKph": "{{value}} km/h"

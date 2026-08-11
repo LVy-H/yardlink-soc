@@ -198,10 +198,26 @@ export function resolveIncident(
   incidentId: string,
   resolutionAction?: string,
 ): WorldState {
+  const incident = world.incidents.find((inc) => inc.id === incidentId)
+  if (!incident || incident.status === 'resolved') return world
+
+  let vehicles = world.vehicles
+  if (incident.vehicleId && resolutionAction) {
+    const vehicle = vehicles.find((v) => v.id === incident.vehicleId)
+    const mission = vehicle?.missionId
+      ? world.missions.find((m) => m.id === vehicle.missionId)
+      : undefined
+    if (vehicle) {
+      const updated = applyResolutionToVehicle(vehicle, resolutionAction, mission)
+      vehicles = vehicles.map((v) => (v.id === vehicle.id ? updated : v))
+    }
+  }
+
   return {
     ...world,
+    vehicles,
     incidents: world.incidents.map((inc) =>
-      inc.id === incidentId && inc.status !== 'resolved'
+      inc.id === incidentId
         ? {
             ...inc,
             status: 'resolved' as const,
@@ -209,6 +225,66 @@ export function resolveIncident(
           }
         : inc,
     ),
+  }
+}
+
+function applyResolutionToVehicle(
+  vehicle: Vehicle,
+  resolutionAction: string,
+  mission?: Mission,
+): Vehicle {
+  switch (resolutionAction) {
+    case 'reset_gps':
+      return { ...vehicle, gpsOk: true }
+    case 'reset_link':
+      return { ...vehicle, linkOk: true }
+    case 'recalibrate':
+      if (vehicle.status === 'error') {
+        return {
+          ...vehicle,
+          status: 'available',
+          alerts: [],
+          gpsOk: true,
+          linkOk: true,
+          speedKph: 20,
+        }
+      }
+      return {
+        ...vehicle,
+        alerts: vehicle.alerts.filter((a) => a !== 'sensor_fault'),
+      }
+    case 'emergency_clear':
+      if (vehicle.status === 'held' || vehicle.status === 'error') {
+        return {
+          ...vehicle,
+          status: 'available',
+          speedKph: 20,
+          routeProgress: 0,
+        }
+      }
+      return vehicle
+    case 'reassign_mission':
+      if (mission && vehicle.missionId === mission.id && vehicle.currentNodeId) {
+        const targetNodeId =
+          mission.status === 'in_transit' || mission.status === 'unloading'
+            ? mission.dropoffNodeId
+            : mission.pickupNodeId
+        return {
+          ...routeVehicleToNode(vehicle, targetNodeId),
+          alerts: vehicle.alerts.filter((a) => a !== 'route_deviation'),
+        }
+      }
+      return {
+        ...vehicle,
+        alerts: vehicle.alerts.filter((a) => a !== 'route_deviation'),
+      }
+    case 'clear_path':
+      if (vehicle.status === 'held') {
+        return { ...vehicle, status: 'running', speedKph: 20 }
+      }
+      return vehicle
+    default:
+      return vehicle
   }
 }
 

@@ -240,6 +240,17 @@ describe('engine', () => {
     ).toBe(true)
   })
 
+  it('decrements etaSimSec for active missions', () => {
+    const w0 = createWorld(42)
+    const active = w0.missions.find((m) => m.status === 'in_transit' || m.status === 'assigned')
+    expect(active).toBeDefined()
+    const etaBefore = active!.etaSimSec
+    const w1 = tick(w0, 5)
+    const m1 = w1.missions.find((m) => m.id === active!.id)!
+    expect(m1.etaSimSec).toBeLessThan(etaBefore)
+    expect(m1.etaSimSec).toBeCloseTo(etaBefore - 5, 0)
+  })
+
   it('does not reset mission spawn timer when blocked by active cap', () => {
     const rng = mulberry32(99)
     const pendingMissions = Array.from({ length: MAX_ACTIVE_MISSIONS }, (_, i) => ({

@@ -15,6 +15,8 @@ const BATTERY_DRAIN_RUNNING = 0.08
 const BATTERY_DRAIN_LOADING = 0.04
 const BATTERY_CHARGE_RATE = 0.5
 
+const ACTIVE_MISSION_STATUSES = new Set(['assigned', 'loading', 'in_transit', 'unloading'])
+
 function pathLengthDeg(coords: [number, number][]): number {
   let total = 0
   for (let i = 0; i < coords.length - 1; i++) {
@@ -309,7 +311,14 @@ export function tick(world: WorldState, dtSec: number): WorldState {
     const mission = v.missionId ? missionMap.get(v.missionId) : undefined
     const result = stepVehicle(v, mission, dtSec)
     if (result.mission && v.missionId) {
-      missionMap.set(v.missionId, { ...result.mission, updatedAt: simTimeSec })
+      let nextMission = { ...result.mission, updatedAt: simTimeSec }
+      if (ACTIVE_MISSION_STATUSES.has(nextMission.status)) {
+        nextMission = {
+          ...nextMission,
+          etaSimSec: Math.max(0, nextMission.etaSimSec - dtSec),
+        }
+      }
+      missionMap.set(v.missionId, nextMission)
     }
     return result.vehicle
   })
